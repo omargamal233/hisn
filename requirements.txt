@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+psycopg[binary]
+pgvector
+pymupdf
+sentence-transformers
+python-dotenv
+pyjwt
+bcrypt
+python-multipart
+presidio-analyzer
+presidio-anonymizer
+langfuse
+ragas
+pytest

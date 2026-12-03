@@ -1,0 +1,293 @@
+[
+  {
+    "id": 1,
+    "lang": "en",
+    "text": "Please call Mona Adel Farouk on 01576848884 to confirm the refund.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "Mona Adel Farouk"
+      },
+      {
+        "type": "PHONE",
+        "value": "01576848884"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 2,
+    "lang": "en",
+    "text": "My national ID is 30610151400419, please update my record.",
+    "entities": [
+      {
+        "type": "NATIONAL_ID",
+        "value": "30610151400419"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 3,
+    "lang": "en",
+    "text": "Send the invoice to hana.ezzat@nilecp.example before Sunday.",
+    "entities": [
+      {
+        "type": "EMAIL",
+        "value": "hana.ezzat@nilecp.example"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 4,
+    "lang": "en",
+    "text": "Employee Karim Said Hamdy (ID 30610151400419, mobile 01014862807) requested a salary letter.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "Karim Said Hamdy"
+      },
+      {
+        "type": "NATIONAL_ID",
+        "value": "30610151400419"
+      },
+      {
+        "type": "PHONE",
+        "value": "01014862807"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 5,
+    "lang": "en",
+    "text": "Complaint filed by Hana Mostafa Ezzat, contact: hana.ezzat@nilecp.example / 01153313617.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "Hana Mostafa Ezzat"
+      },
+      {
+        "type": "EMAIL",
+        "value": "hana.ezzat@nilecp.example"
+      },
+      {
+        "type": "PHONE",
+        "value": "01153313617"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 6,
+    "lang": "en",
+    "text": "You can reach Youssef Tarek Nabil at +20 12 1203 4628 or youssef.nabil@nilecp.example.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "Youssef Tarek Nabil"
+      },
+      {
+        "type": "PHONE",
+        "value": "+20 12 1203 4628"
+      },
+      {
+        "type": "EMAIL",
+        "value": "youssef.nabil@nilecp.example"
+      }
+    ],
+    "note": "international phone format"
+  },
+  {
+    "id": 7,
+    "lang": "en",
+    "text": "Please verify national ID 30208052894604 and phone 01095410327 for Salma Ayman Fathy.",
+    "entities": [
+      {
+        "type": "NATIONAL_ID",
+        "value": "30208052894604"
+      },
+      {
+        "type": "PHONE",
+        "value": "01095410327"
+      },
+      {
+        "type": "PERSON",
+        "value": "Salma Ayman Fathy"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 8,
+    "lang": "ar",
+    "text": "اتصل بالسيدة منى عادل فاروق على الرقم ٠١٥٧٦٨٤٨٨٨٤ لتأكيد الاسترجاع.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "منى عادل فاروق"
+      },
+      {
+        "type": "PHONE",
+        "value": "٠١٥٧٦٨٤٨٨٨٤"
+      }
+    ],
+    "note": "Arabic-Indic digits"
+  },
+  {
+    "id": 9,
+    "lang": "ar",
+    "text": "الرقم القومي الخاص بي هو 30610151400419 برجاء تحديث بياناتي.",
+    "entities": [
+      {
+        "type": "NATIONAL_ID",
+        "value": "30610151400419"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 10,
+    "lang": "ar",
+    "text": "أرسل الفاتورة إلى hana.ezzat@nilecp.example قبل يوم الأحد.",
+    "entities": [
+      {
+        "type": "EMAIL",
+        "value": "hana.ezzat@nilecp.example"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 11,
+    "lang": "ar",
+    "text": "الموظف كريم سعيد حمدي (الرقم القومي ٣٠٦١٠١٥١٤٠٠٤١٩، هاتف 01014862807) طلب شهادة مرتب.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "كريم سعيد حمدي"
+      },
+      {
+        "type": "NATIONAL_ID",
+        "value": "٣٠٦١٠١٥١٤٠٠٤١٩"
+      },
+      {
+        "type": "PHONE",
+        "value": "01014862807"
+      }
+    ],
+    "note": "Arabic-Indic national ID"
+  },
+  {
+    "id": 12,
+    "lang": "ar",
+    "text": "للتواصل مع سلمى أيمن فتحي: salma.fathy@nilecp.example - 01095410327",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "سلمى أيمن فتحي"
+      },
+      {
+        "type": "EMAIL",
+        "value": "salma.fathy@nilecp.example"
+      },
+      {
+        "type": "PHONE",
+        "value": "01095410327"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 13,
+    "lang": "ar",
+    "text": "قدمت الشكوى هنا مصطفى عزت وللتواصل: hana.ezzat@nilecp.example أو 01153313617.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "هنا مصطفى عزت"
+      },
+      {
+        "type": "EMAIL",
+        "value": "hana.ezzat@nilecp.example"
+      },
+      {
+        "type": "PHONE",
+        "value": "01153313617"
+      }
+    ],
+    "note": ""
+  },
+  {
+    "id": 14,
+    "lang": "mixed",
+    "text": "Contact يوسف طارق نبيل at 01212034628 regarding order 5521.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "يوسف طارق نبيل"
+      },
+      {
+        "type": "PHONE",
+        "value": "01212034628"
+      }
+    ],
+    "note": "Arabic name inside English sentence"
+  },
+  {
+    "id": 15,
+    "lang": "mixed",
+    "text": "العميل Mona Adel Farouk رقمه 01576848884 وبريده mona.farouk@nilecp.example.",
+    "entities": [
+      {
+        "type": "PERSON",
+        "value": "Mona Adel Farouk"
+      },
+      {
+        "type": "PHONE",
+        "value": "01576848884"
+      },
+      {
+        "type": "EMAIL",
+        "value": "mona.farouk@nilecp.example"
+      }
+    ],
+    "note": "English name inside Arabic sentence"
+  },
+  {
+    "id": 16,
+    "lang": "en",
+    "text": "What is the penalty under Article 12 of Law No. 14 of 2025?",
+    "entities": [],
+    "note": "negative"
+  },
+  {
+    "id": 17,
+    "lang": "en",
+    "text": "The refund window is 14 days from the date of purchase.",
+    "entities": [],
+    "note": "negative"
+  },
+  {
+    "id": 18,
+    "lang": "en",
+    "text": "Law No. 151 of 2020 was issued on 13 July 2020.",
+    "entities": [],
+    "note": "negative: numbers and dates that are not PII"
+  },
+  {
+    "id": 19,
+    "lang": "ar",
+    "text": "ما عقوبة الدخول غير المشروع إلى نظام معلوماتي؟",
+    "entities": [],
+    "note": "negative"
+  },
+  {
+    "id": 20,
+    "lang": "en",
+    "text": "Tracking number 20260412345678 is out for delivery.",
+    "entities": [],
+    "note": "hard negative: 14 digits but not a national ID (invalid month)"
+  }
+]
