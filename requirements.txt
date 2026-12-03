@@ -13,3 +13,4 @@ presidio-anonymizer
 langfuse
 ragas
 pytest
+langchain-text-splitters
