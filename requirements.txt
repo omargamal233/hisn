@@ -14,3 +14,5 @@ langfuse
 ragas
 pytest
 langchain-text-splitters
+langchain_huggingface
+sentence_transformers
