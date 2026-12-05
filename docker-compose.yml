@@ -17,5 +17,11 @@ services:
       timeout: 3s
       retries: 10
 
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+
 volumes:
   hisn_pgdata:

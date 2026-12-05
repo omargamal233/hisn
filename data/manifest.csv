@@ -1,1 +1,9 @@
-file,tenant,group,language,source_url
+path,tenant,group,language,title,source_url
+raw/labor_14_2025_ar.pdf,A,HR,ar,Labor Law 14/2025 (AR),
+raw/labor_14_2025_en.pdf,A,HR,en,Labor Law 14/2025 (EN),https://eg.andersen.com/wp-content/uploads/2025/05/Translation-of-Labor-law-No.-14-of-2025.pdf
+raw/cybercrime_175_2018_ar.pdf,A,Compliance,ar,Cybercrime Law 175/2018 (AR),https://fra.gov.eg/wp-content/uploads/2025/01/قانون-رقم-175-لسنة-2018-بتاريخ-2018-08-14.pdf
+raw/cybercrime_175_2018_en.pdf,A,Compliance,en,Cybercrime Law 175/2018 (EN),https://eg.andersen.com/wp-content/uploads/2025/06/Law-No.-175-of-2018-Concerning-Information-Technology-Crimes.pdf
+raw/consumer_law_ar.pdf,B,Consumer Affairs,ar,Consumer Protection Law (AR),
+raw/consumer_law_en_selection.pdf,B,Consumer Affairs,en,Consumer Protection Law (EN selected articles),
+synthetic/mgmt_compensation_memo_ar.pdf,B,Management,ar,Compensation Memo (AR),synthetic
+synthetic/mgmt_compensation_memo_en.pdf,B,Management,en,Compensation Memo (EN),synthetic
