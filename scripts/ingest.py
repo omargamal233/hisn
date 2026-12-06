@@ -1,16 +1,20 @@
 """Ingest PDFs listed in data/manifest.csv into PostgreSQL."""
 
 import csv
+import sys
 import time
 from pathlib import Path
 
 from pgvector import Vector
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
 from app.chunker import chunk_pages
 from app.db import get_conn
 from app.parser import parse_pdf
+from app.text_clean import clean_text
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
 MANIFEST_PATH = DATA_DIR / "manifest.csv"
 
@@ -114,7 +118,10 @@ def main() -> None:
                         raise RuntimeError("document insert did not return an id")
                     doc_id = result[0]
 
-                    pages = parse_pdf(str(pdf_path))
+                    pages = [
+                        {**page, "text": clean_text(page["text"])}
+                        for page in parse_pdf(str(pdf_path))
+                    ]
                     chunks = chunk_pages(pages, doc_id)
                     if not chunks:
                         raise _NoChunksError

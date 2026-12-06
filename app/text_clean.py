@@ -26,6 +26,15 @@ _RE_SPACE_AFTER_DIAC = re.compile(r"([\u064E\u064F\u0650])\s+")  # fatha, damma,
 _RE_DIACRITICS = re.compile(rf"[{_DIACRITICS}]")
 _AR = "\u0621-\u064A"  # Arabic letter range
 _RE_ARTICLE_HEADING = re.compile(rf"(?m)^[ \t]*(\d+)[ \t]+(\u0627\u0644\u0645\u0627\u062F\u0629)(?![{_AR}])")
+_RE_INLINE_ARTICLE_NUMBER = re.compile(
+    r"(?P<prefix>(?:\u0645\u0627\u062F\u0629|\u0627\u0644\u0645\u0627\u062F\u0629)"
+    r"\s*[()\[\]]?\s*)(?P<number>\d{3})(?P<suffix>\s*[()\[\]]?)"
+)
+_RE_INVISIBLE_FORMATTING = re.compile(
+    r"[\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00AD]"
+)
+_RE_HYPHENATED_LINE_BREAK = re.compile(r"(?<=[A-Za-z])-\s*\n\s*(?=[A-Za-z])")
+_RE_SPACE_BEFORE_PUNCTUATION = re.compile(r"[ \t]+([،؛؟,.!?:;])")
 
 
 # swapped lam-alef-hamza at word start: "األشخاص" -> "الأشخاص"
@@ -65,5 +74,35 @@ def normalize_arabic(text: str, aggressive: bool = False) -> str:
 
     # 7. whitespace
     text = re.sub(r"[^\S\n]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
+def _repair_reversed_article_number(match: re.Match[str]) -> str:
+    """Repair a bidi-reversed 3-digit Arabic article number when unambiguous."""
+    number = match.group("number")
+    reversed_number = number[::-1]
+    # This legal corpus uses article numbers below 300. Avoid guessing for
+    # 1- or 2-digit values, where reversal could turn one valid article into another.
+    if int(number) > 296 and int(reversed_number) <= 296:
+        number = reversed_number
+    return f"{match.group('prefix')}{number}{match.group('suffix')}"
+
+
+def clean_text(text: str, aggressive: bool = False) -> str:
+    """Clean extracted PDF text before chunking or embedding.
+
+    Keep line and paragraph boundaries, remove invisible layout controls, repair
+    common PDF line-wrap artifacts, and reuse the Arabic normalization used for
+    search queries. This deliberately does not attempt general OCR repair.
+    """
+    text = normalize_arabic(text, aggressive=aggressive)
+    text = _RE_INVISIBLE_FORMATTING.sub("", text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = _RE_HYPHENATED_LINE_BREAK.sub("", text)
+    text = _RE_INLINE_ARTICLE_NUMBER.sub(_repair_reversed_article_number, text)
+    text = _RE_SPACE_BEFORE_PUNCTUATION.sub(r"\1", text)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
