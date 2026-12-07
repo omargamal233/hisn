@@ -12,6 +12,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.chunker import chunk_pages
 from app.db import get_conn
+from app.guard import is_prompt_injection
 from app.parser import parse_pdf
 from app.text_clean import clean_text
 
@@ -20,8 +21,8 @@ MANIFEST_PATH = DATA_DIR / "manifest.csv"
 
 _INSERT_CHUNK = """
 INSERT INTO chunks (
-    doc_id, tenant_id, group_id, page, chunk_index, text, lang, embedding
-) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+    doc_id, tenant_id, group_id, page, chunk_index, text, lang, embedding, quarantined
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
 """
 
 
@@ -50,6 +51,7 @@ def main() -> None:
             relative_path = (row.get("path") or "").strip()
             pdf_path = DATA_DIR / relative_path
             filename = pdf_path.name or relative_path
+            document_title = (row.get("title") or "").strip() or filename
             if not pdf_path.is_file():
                 print(f"error: file not found: {pdf_path}")
                 continue
@@ -108,7 +110,7 @@ def main() -> None:
                         (
                             tenant_id,
                             group_id,
-                            (row.get("title") or "").strip(),
+                            document_title,
                             filename,
                             (row.get("language") or "").strip() or None,
                             (row.get("source_url") or "").strip() or None,
@@ -126,15 +128,23 @@ def main() -> None:
                     if not chunks:
                         raise _NoChunksError
 
-                    embeddings = _embed([chunk["text"] for chunk in chunks])
-                    if len(embeddings) != len(chunks):
-                        raise ValueError(
-                            f"expected {len(chunks)} embeddings, got {len(embeddings)}"
+                    for chunk in chunks:
+                        chunk["quarantined"] = is_prompt_injection(
+                            f"{document_title}\n{chunk['text']}"
                         )
+                    safe_chunks = [chunk for chunk in chunks if not chunk["quarantined"]]
+                    embeddings = _embed([chunk["text"] for chunk in safe_chunks]) if safe_chunks else []
+                    if len(embeddings) != len(safe_chunks):
+                        raise ValueError(
+                            f"expected {len(safe_chunks)} embeddings, got {len(embeddings)}"
+                        )
+                    vectors_by_chunk = {
+                        chunk["chunk_index"]: Vector(vector)
+                        for chunk, vector in zip(safe_chunks, embeddings)
+                    }
 
                     chunk_rows = []
-                    for chunk, vector in zip(chunks, embeddings):
-                        # TODO(Day 4): run the injection guard on this chunk before insertion.
+                    for chunk in chunks:
                         chunk_rows.append(
                             (
                                 doc_id,
@@ -144,7 +154,8 @@ def main() -> None:
                                 chunk["chunk_index"],
                                 chunk["text"],
                                 chunk["lang"],
-                                Vector(vector),
+                                vectors_by_chunk.get(chunk["chunk_index"]),
+                                chunk["quarantined"],
                             )
                         )
                     with conn.cursor() as cursor:
@@ -163,6 +174,7 @@ def main() -> None:
             chunk_count += len(chunks)
             print(
                 f"{filename} | pages {len(pages)} | chunks {len(chunks)} "
+                f"| quarantined {sum(chunk['quarantined'] for chunk in chunks)} "
                 f"| {time.perf_counter() - file_started:.2f}s"
             )
     finally:

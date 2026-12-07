@@ -19,6 +19,7 @@ from app.auth import (
     get_current_user,
 )
 from app.db import get_conn
+from app.guard import check_question, is_prompt_injection
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="Hisn", version="1.0.0")
@@ -96,6 +97,11 @@ def query_documents(
     question = request.question.strip()
     if not question:
         raise HTTPException(status_code=422, detail="Question must not be blank.")
+    if check_question(question).flagged:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The question contains instructions that the assistant cannot follow.",
+        )
     if not user.group_ids:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -105,10 +111,20 @@ def query_documents(
     try:
         from app.retrieval import search
 
-        chunks = search(question, user.tenant_id, user.group_ids, request.k)
+        retrieved_chunks = search(question, user.tenant_id, user.group_ids, request.k)
+        chunks = []
+        rejected_chunk_ids = []
+        for chunk in retrieved_chunks:
+            title_and_text = f"{chunk.get('title', '')}\n{chunk.get('text', '')}"
+            if is_prompt_injection(title_and_text):
+                rejected_chunk_ids.append(chunk["chunk_id"])
+            else:
+                chunks.append(chunk)
+        if rejected_chunk_ids:
+            _record_audit(user.id, "injection_chunk_filtered", rejected_chunk_ids)
+
         if chunks:
             from app.llm import answer
-
             result = answer(question, chunks)
             response = {
                 "found": result["found"],
@@ -121,7 +137,7 @@ def query_documents(
                 "answer": _not_found_message(question),
                 "citations": [],
             }
-        _record_audit(user.id, "query", [chunk["chunk_id"] for chunk in chunks])
+        _record_audit(user.id, "query", [chunk["chunk_id"] for chunk in retrieved_chunks])
         return response
     except HTTPException:
         raise
@@ -184,17 +200,29 @@ async def upload_pdf(
     chunks = chunk_pages(pages, doc_id=0)
     if not chunks:
         raise HTTPException(status_code=422, detail="The PDF did not produce searchable text.")
+    clean_title = (title or Path(filename).stem).strip()
+    if not clean_title:
+        clean_title = Path(filename).stem
+    for chunk in chunks:
+        chunk["quarantined"] = is_prompt_injection(
+            f"{clean_title}\n{chunk['text']}"
+        )
+    safe_chunks = [chunk for chunk in chunks if not chunk["quarantined"]]
 
     try:
-        from app.embedder import embed
+        if safe_chunks:
+            from app.embedder import embed
 
-        vectors = embed([chunk["text"] for chunk in chunks])
-        if len(vectors) != len(chunks):
+            vectors = embed([chunk["text"] for chunk in safe_chunks])
+        else:
+            vectors = []
+        if len(vectors) != len(safe_chunks):
             raise RuntimeError("Embedding count did not match the chunk count.")
+        vectors_by_chunk = {
+            chunk["chunk_index"]: Vector(vector)
+            for chunk, vector in zip(safe_chunks, vectors)
+        }
 
-        clean_title = (title or Path(filename).stem).strip()
-        if not clean_title:
-            clean_title = Path(filename).stem
         language_counts = Counter(chunk["lang"] for chunk in chunks)
         document_language = language_counts.most_common(1)[0][0]
 
@@ -228,17 +256,18 @@ async def upload_pdf(
                         chunk["chunk_index"],
                         chunk["text"],
                         chunk["lang"],
-                        Vector(vector),
+                        vectors_by_chunk.get(chunk["chunk_index"]),
+                        chunk["quarantined"],
                     )
-                    for chunk, vector in zip(chunks, vectors)
+                    for chunk in chunks
                 ]
                 with conn.cursor() as cursor:
                     cursor.executemany(
                         """
                         INSERT INTO chunks (
                             doc_id, tenant_id, group_id, page, chunk_index,
-                            text, lang, embedding
-                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                            text, lang, embedding, quarantined
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                         """,
                         rows,
                     )
@@ -264,4 +293,5 @@ async def upload_pdf(
         "filename": filename,
         "pages": len(pages),
         "chunks": len(chunks),
+        "quarantined_chunks": sum(chunk["quarantined"] for chunk in chunks),
     }
