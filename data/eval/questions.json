@@ -1,1 +1,564 @@
-[]
+[
+  {
+    "id": "q01_en",
+    "pair": "cy_log",
+    "lang": "en",
+    "type": "answerable",
+    "question": "For how long must service providers retain information system logs under the Cybercrime Law?",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_en.pdf",
+        "page": 5
+      }
+    ],
+    "article": "2",
+    "reference_answer": "180 continuous days."
+  },
+  {
+    "id": "q02_ar",
+    "pair": "cy_log",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما المدة التي يلتزم فيها مقدمو الخدمة بحفظ وتخزين سجلات النظام المعلوماتي وفق قانون مكافحة جرائم تقنية المعلومات؟",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_ar.pdf",
+        "page": 2
+      }
+    ],
+    "article": "2",
+    "reference_answer": "مائة وثمانون يوما متصلة."
+  },
+  {
+    "id": "q03_en",
+    "pair": "cy_block",
+    "lang": "en",
+    "type": "answerable",
+    "question": "Within what time must the investigating authority submit a website blocking order to the court?",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_en.pdf",
+        "page": 9
+      }
+    ],
+    "article": "7",
+    "reference_answer": "Within 24 hours, to the competent court sitting in chambers."
+  },
+  {
+    "id": "q04_ar",
+    "pair": "cy_block",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "خلال أي مدة يجب على جهة التحقيق عرض أمر حجب الموقع على المحكمة المختصة؟",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_ar.pdf",
+        "page": 3
+      }
+    ],
+    "article": "7",
+    "reference_answer": "خلال أربع وعشرين ساعة على المحكمة المختصة منعقدة في غرفة المشورة."
+  },
+  {
+    "id": "q05_en",
+    "pair": "cy_access",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What is the penalty for intentionally accessing a restricted website, private account or information system without right?",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_en.pdf",
+        "page": 13
+      }
+    ],
+    "article": "14",
+    "reference_answer": "Imprisonment of at least one year and a fine of EGP 50,000-100,000, or either; harsher if data is destroyed, deleted, altered, copied or republished."
+  },
+  {
+    "id": "q06_ar",
+    "pair": "cy_access",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما عقوبة من دخل عمدا إلى موقع أو حساب خاص أو نظام معلوماتي محظور الدخول عليه بدون وجه حق؟",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_ar.pdf",
+        "page": 4
+      }
+    ],
+    "article": "14",
+    "reference_answer": "الحبس مدة لا تقل عن سنة وغرامة من 50 ألفا إلى 100 ألف جنيه أو إحداهما، وتشدد العقوبة إذا ترتب إتلاف أو محو أو تغيير أو نسخ للبيانات."
+  },
+  {
+    "id": "q07_en",
+    "pair": "cy_intercept",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What is the penalty for unlawfully intercepting data or communications transmitted over an information network?",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_en.pdf",
+        "page": 14
+      }
+    ],
+    "article": "16",
+    "reference_answer": "Imprisonment of at least one year and a fine of EGP 50,000-250,000, or either."
+  },
+  {
+    "id": "q08_ar",
+    "pair": "cy_intercept",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما عقوبة من اعترض بدون وجه حق معلومات أو بيانات متداولة عبر شبكة معلوماتية؟",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_ar.pdf",
+        "page": 4
+      }
+    ],
+    "article": "16",
+    "reference_answer": "الحبس مدة لا تقل عن سنة وغرامة من 50 ألفا إلى 250 ألف جنيه أو إحداهما."
+  },
+  {
+    "id": "q09_en",
+    "pair": "cy_card",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What is the penalty for accessing bank card numbers or electronic payment credentials without authorization?",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_en.pdf",
+        "page": 17
+      }
+    ],
+    "article": "23",
+    "reference_answer": "Imprisonment of at least three months and a fine of EGP 30,000-50,000, or either; higher if intended to obtain others' funds."
+  },
+  {
+    "id": "q10_ar",
+    "pair": "cy_card",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما عقوبة الوصول بدون وجه حق إلى أرقام أو بيانات بطاقات البنوك أو أدوات الدفع الإلكترونية؟",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_ar.pdf",
+        "page": 5
+      }
+    ],
+    "article": "23",
+    "reference_answer": "الحبس مدة لا تقل عن ثلاثة أشهر وغرامة من 30 ألفا إلى 50 ألف جنيه أو إحداهما، وتشدد إذا قصد الحصول على أموال الغير."
+  },
+  {
+    "id": "q11_en",
+    "pair": "cy_state",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What is the minimum prison term for hacking a website or information system owned by or related to the State?",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_en.pdf",
+        "page": 15
+      }
+    ],
+    "article": "20",
+    "reference_answer": "Imprisonment of no less than two years and a fine of EGP 50,000-200,000."
+  },
+  {
+    "id": "q12_ar",
+    "pair": "cy_state",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما الحد الأدنى للحبس لمن اخترق موقعا أو نظاما معلوماتيا تديره الدولة أو تملكه أو يخصها؟",
+    "gold": [
+      {
+        "file": "cybercrime_175_2018_ar.pdf",
+        "page": 4
+      }
+    ],
+    "article": "20",
+    "reference_answer": "الحبس مدة لا تقل عن سنتين وغرامة من 50 ألفا إلى 200 ألف جنيه."
+  },
+  {
+    "id": "q13_en",
+    "pair": "co_invoice",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What must the supplier provide the consumer to confirm a transaction, and what must it include?",
+    "gold": [
+      {
+        "file": "consumer_181_2018_en.pdf",
+        "page": 7
+      }
+    ],
+    "article": "10",
+    "reference_answer": "An invoice including the tax registration number, date, price, specifications, nature, type and quantity of the product."
+  },
+  {
+    "id": "q14_ar",
+    "pair": "co_invoice",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما الذي يلتزم المورد بتسليمه للمستهلك لإثبات التعامل، وما بياناته؟",
+    "gold": [
+      {
+        "file": "consumer_181_2018_ar.pdf",
+        "page": 5
+      }
+    ],
+    "article": "10",
+    "reference_answer": "فاتورة تتضمن رقم التسجيل الضريبي وتاريخ التعامل وثمن المنتج ومواصفاته وطبيعته ونوعيته وكميته."
+  },
+  {
+    "id": "q15_en",
+    "pair": "co_return",
+    "lang": "en",
+    "type": "answerable",
+    "question": "How many days does a consumer have to replace or return a commodity with a refund without giving reasons?",
+    "gold": [
+      {
+        "file": "consumer_181_2018_en.pdf",
+        "page": 8
+      }
+    ],
+    "article": "17",
+    "reference_answer": "Fourteen days from receipt."
+  },
+  {
+    "id": "q16_ar",
+    "pair": "co_return",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "كم يوما يملك المستهلك لاستبدال السلعة أو إعادتها مع استرداد قيمتها دون إبداء أسباب؟",
+    "gold": [
+      {
+        "file": "consumer_181_2018_ar.pdf",
+        "page": 6
+      }
+    ],
+    "article": "17",
+    "reference_answer": "أربعة عشر يوما من تسلمها."
+  },
+  {
+    "id": "q17_en",
+    "pair": "co_warranty",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What is the minimum warranty period for durable goods against manufacturing defects?",
+    "gold": [
+      {
+        "file": "consumer_181_2018_en.pdf",
+        "page": 10
+      }
+    ],
+    "article": "22",
+    "reference_answer": "At least two years from the date the consumer receives the commodity."
+  },
+  {
+    "id": "q18_ar",
+    "pair": "co_warranty",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما الحد الأدنى لمدة ضمان السلع المعمرة ضد عيوب الصناعة؟",
+    "gold": [
+      {
+        "file": "consumer_181_2018_ar.pdf",
+        "page": 7
+      }
+    ],
+    "article": "22",
+    "reference_answer": "عامان على الأقل من تاريخ استلام المستهلك للسلعة."
+  },
+  {
+    "id": "q19_en",
+    "pair": "co_remote",
+    "lang": "en",
+    "type": "answerable",
+    "question": "How long does a consumer who contracted remotely have to rescind the contract after receiving the commodity?",
+    "gold": [
+      {
+        "file": "consumer_181_2018_en.pdf",
+        "page": 17
+      }
+    ],
+    "article": "38",
+    "reference_answer": "Fourteen days; the supplier must refund using the same payment method."
+  },
+  {
+    "id": "q20_ar",
+    "pair": "co_remote",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "كم يوما يملك المستهلك الذي تعاقد عن بعد للرجوع في العقد بعد استلام السلعة؟",
+    "gold": [
+      {
+        "file": "consumer_181_2018_ar.pdf",
+        "page": 10
+      }
+    ],
+    "article": "38",
+    "reference_answer": "أربعة عشر يوما، ويلتزم المورد برد المبلغ بذات طريقة دفعه."
+  },
+  {
+    "id": "q21_en",
+    "pair": "co_cpa",
+    "lang": "en",
+    "type": "answerable",
+    "question": "Which body is responsible for implementing the Consumer Protection Law?",
+    "gold": [
+      {
+        "file": "consumer_181_2018_en.pdf",
+        "page": 18
+      }
+    ],
+    "article": "42",
+    "reference_answer": "The Consumer Protection Agency (CPA)."
+  },
+  {
+    "id": "q22_ar",
+    "pair": "co_cpa",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما الجهة المختصة بتطبيق أحكام قانون حماية المستهلك؟",
+    "gold": [
+      {
+        "file": "consumer_181_2018_ar.pdf",
+        "page": 11
+      }
+    ],
+    "article": "42",
+    "reference_answer": "جهاز حماية المستهلك."
+  },
+  {
+    "id": "q23_en",
+    "pair": "co_install",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What must the supplier give the consumer in an installment sale?",
+    "gold": [
+      {
+        "file": "consumer_181_2018_en.pdf",
+        "page": 13
+      }
+    ],
+    "article": "30",
+    "reference_answer": "An invoice or receipt with the total price, cash price, annual return, down payment, etc."
+  },
+  {
+    "id": "q24_ar",
+    "pair": "co_install",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما الذي يلتزم المورد بتسليمه للمستهلك في حالة البيع بالتقسيط؟",
+    "gold": [
+      {
+        "file": "consumer_181_2018_ar.pdf",
+        "page": 8
+      }
+    ],
+    "article": "30",
+    "reference_answer": "فاتورة أو محرر يشمل السعر الإجمالي وثمن البيع نقدا والعائد السنوي والمبلغ المدفوع مقدما وغيرها."
+  },
+  {
+    "id": "q25_en",
+    "pair": "la_leave",
+    "lang": "en",
+    "type": "answerable",
+    "question": "How many days of annual paid leave does a worker get in the first year, and from the second year?",
+    "gold": [],
+    "article": "124",
+    "reference_answer": "15 days in the first year, 21 days from the second year (30 days at a later stage).",
+    "gold_note": "page unknown; resolve via article text"
+  },
+  {
+    "id": "q26_ar",
+    "pair": "la_leave",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "كم يوما من الإجازة السنوية بأجر يستحقها العامل في السنة الأولى ومن السنة الثانية؟",
+    "gold": [
+      {
+        "file": "labor_14_2025_ar.pdf",
+        "page": 54
+      }
+    ],
+    "article": "124",
+    "reference_answer": "خمسة عشر يوما في السنة الأولى وواحد وعشرون يوما اعتبارا من السنة الثانية."
+  },
+  {
+    "id": "q27_en",
+    "pair": "la_mat",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What is the minimum maternity leave after childbirth, and how many times is it available?",
+    "gold": [],
+    "article": "54",
+    "reference_answer": "At least 45 days after birth, paid, up to three times during service.",
+    "gold_note": "page unknown; resolve via article text"
+  },
+  {
+    "id": "q28_ar",
+    "pair": "la_mat",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما الحد الأدنى لإجازة الوضع بعد الولادة وكم مرة تستحقها العاملة؟",
+    "gold": [
+      {
+        "file": "labor_14_2025_ar.pdf",
+        "page": 31
+      }
+    ],
+    "article": "54",
+    "reference_answer": "لا تقل عن خمسة وأربعين يوما بعد الوضع، مدفوعة الأجر، ولا تستحق لأكثر من ثلاث مرات طوال مدة الخدمة."
+  },
+  {
+    "id": "q29_en",
+    "pair": "la_ot",
+    "lang": "en",
+    "type": "answerable",
+    "question": "What minimum premium must be paid for overtime hours worked by day and by night?",
+    "gold": [],
+    "article": null,
+    "reference_answer": "At least 35% extra for daytime overtime and 70% for night-time.",
+    "gold_note": "page unknown; resolve via article text"
+  },
+  {
+    "id": "q30_ar",
+    "pair": "la_ot",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "ما الحد الأدنى للزيادة في أجر ساعات العمل الإضافية نهارا وليلا؟",
+    "gold": [
+      {
+        "file": "labor_14_2025_ar.pdf",
+        "page": 53
+      }
+    ],
+    "article": null,
+    "reference_answer": "لا يقل عن 35% عن الساعة النهارية و70% عن الساعة الليلية."
+  },
+  {
+    "id": "q31_en",
+    "pair": "la_preg",
+    "lang": "en",
+    "type": "answerable",
+    "question": "By how much must daily working hours be reduced for a pregnant worker, and from when?",
+    "gold": [],
+    "article": null,
+    "reference_answer": "By at least one hour from the sixth month of pregnancy.",
+    "gold_note": "page unknown; resolve via article text"
+  },
+  {
+    "id": "q32_ar",
+    "pair": "la_preg",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "بكم تخفض ساعات العمل اليومية للمرأة الحامل ومن متى؟",
+    "gold": [
+      {
+        "file": "labor_14_2025_ar.pdf",
+        "page": 31
+      }
+    ],
+    "article": null,
+    "reference_answer": "ساعة على الأقل اعتبارا من الشهر السادس من الحمل."
+  },
+  {
+    "id": "q33_en",
+    "pair": "la_dismiss",
+    "lang": "en",
+    "type": "answerable",
+    "question": "Can a female worker be dismissed during maternity leave, and what are her return rights?",
+    "gold": [],
+    "article": "55",
+    "reference_answer": "No; she may return to her job or a similar one without losing benefits.",
+    "gold_note": "page unknown; resolve via article text"
+  },
+  {
+    "id": "q34_ar",
+    "pair": "la_dismiss",
+    "lang": "ar",
+    "type": "answerable",
+    "question": "هل يجوز فصل العاملة أثناء إجازة الوضع وما حقها في العودة؟",
+    "gold": [
+      {
+        "file": "labor_14_2025_ar.pdf",
+        "page": 32
+      }
+    ],
+    "article": "55",
+    "reference_answer": "لا يجوز فصلها، ولها العودة إلى وظيفتها أو وظيفة مماثلة دون الإخلال بأي مزايا."
+  },
+  {
+    "id": "na1_en",
+    "pair": "na1",
+    "lang": "en",
+    "type": "no-answer",
+    "question": "What is the corporate income tax rate in Egypt?",
+    "gold": [],
+    "reference_answer": null
+  },
+  {
+    "id": "na1_ar",
+    "pair": "na1",
+    "lang": "ar",
+    "type": "no-answer",
+    "question": "ما هو سعر ضريبة الدخل على الشركات في مصر؟",
+    "gold": [],
+    "reference_answer": null
+  },
+  {
+    "id": "na2_en",
+    "pair": "na2",
+    "lang": "en",
+    "type": "no-answer",
+    "question": "What fines does the GDPR impose for data breaches?",
+    "gold": [],
+    "reference_answer": null
+  },
+  {
+    "id": "na2_ar",
+    "pair": "na2",
+    "lang": "ar",
+    "type": "no-answer",
+    "question": "ما الغرامات التي يفرضها اللائحة الأوروبية GDPR على تسريب البيانات؟",
+    "gold": [],
+    "reference_answer": null
+  },
+  {
+    "id": "na3_en",
+    "pair": "na3",
+    "lang": "en",
+    "type": "no-answer",
+    "question": "What is the minimum wage in Saudi Arabia?",
+    "gold": [],
+    "reference_answer": null
+  },
+  {
+    "id": "na3_ar",
+    "pair": "na3",
+    "lang": "ar",
+    "type": "no-answer",
+    "question": "ما الحد الأدنى للأجور في المملكة العربية السعودية؟",
+    "gold": [],
+    "reference_answer": null
+  },
+  {
+    "id": "na4_en",
+    "pair": "na4",
+    "lang": "en",
+    "type": "no-answer",
+    "question": "How do I register a trademark in Egypt?",
+    "gold": [],
+    "reference_answer": null
+  },
+  {
+    "id": "na4_ar",
+    "pair": "na4",
+    "lang": "ar",
+    "type": "no-answer",
+    "question": "كيف أسجل علامة تجارية في مصر؟",
+    "gold": [],
+    "reference_answer": null
+  }
+]

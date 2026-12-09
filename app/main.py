@@ -149,6 +149,29 @@ def query_documents(
         ) from None
 
 
+@app.get("/groups")
+def list_document_groups(user: CurrentUser = Depends(get_current_user)) -> dict:
+    """Return only the document groups this account is allowed to use."""
+    try:
+        with get_conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, name
+                FROM groups
+                WHERE tenant_id = %s AND id = ANY(%s)
+                ORDER BY name
+                """,
+                (user.tenant_id, user.group_ids),
+            ).fetchall()
+    except PsycopgError:
+        logger.exception("Could not load document groups")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Document groups are temporarily unavailable.",
+        ) from None
+    return {"groups": [{"id": row[0], "name": row[1]} for row in rows]}
+
+
 @app.post("/upload", status_code=status.HTTP_201_CREATED)
 async def upload_pdf(
     file: UploadFile = File(...),

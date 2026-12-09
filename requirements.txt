@@ -1,8 +1,11 @@
 fastapi
+pydantic
 uvicorn
 psycopg[binary]
 pgvector
 pymupdf
+numpy
+torch
 sentence-transformers
 python-dotenv
 pyjwt
@@ -13,6 +16,7 @@ presidio-anonymizer
 langfuse
 ragas
 pytest
+langchain-core
 langchain-text-splitters
 langchain_huggingface
 sentence_transformers
