@@ -1,189 +1,285 @@
-# Hisn (حصن) — Secure Bilingual Knowledge Assistant
+# Hisn (حصن)
 
-**Access-aware RAG with PII redaction and prompt-injection defense for Arabic and English company documents.**
+Hisn is a bilingual Arabic/English, access-aware retrieval-augmented generation (RAG) API. It indexes PDF documents, retrieves relevant text by tenant and document group, detects prompt-injection text, redacts PII before sending prompts to the LLM, and returns an answer with page-level citations.
 
-Hisn (Arabic for "fortress") is a multi-tenant question-answering assistant. Employees ask questions in Arabic or English and get answers that are **cited to the page**, **limited to what each user is allowed to read**, and **measured end to end**.
+The repository is a FastAPI and PostgreSQL backend. It does not currently include a React frontend or a Langfuse deployment.
 
-> Graduation project — Generative AI Diploma 2026
-> Instructor: Mahmoud Yahia · Mentor: Ahmed Elhefnawy
+## Implemented features
 
----
+- **Bilingual PDF ingestion:** extracts text page by page with PyMuPDF, cleans the text, detects Arabic or English, and creates text chunks.
+- **Local embeddings:** uses a configured BGE-M3 Sentence Transformers model and PostgreSQL pgvector cosine search.
+- **Tenant and group access control:** JWT-authenticated users receive the tenant and group memberships loaded from PostgreSQL.
+- **ACL-filtered retrieval:** the retrieval SQL applies tenant and group filters and excludes quarantined chunks before ranking.
+- **Cited answers:** the LLM response is validated with Pydantic and citations link to the retrieved chunk, document, filename, and PDF page.
+- **No-answer handling:** the assistant refuses when no safe chunks are retrieved or the model reports insufficient evidence.
+- **PII redaction:** emails, validated Egyptian national IDs and mobile numbers, contextual English/Arabic names, and optional Presidio entities are replaced with placeholders before the prompt reaches the LLM.
+- **Prompt-injection screening:** deterministic Arabic/English rules filter suspicious questions and chunks before generation and ingestion.
+- **Audit records:** database records track uploads and queries. Raw questions are not stored in the query audit path.
+- **Evaluation tooling:** pytest suites cover access filtering, PII, injection guards, and retrieval; scripts provide RAGAS and cleaned-versus-raw retrieval experiments.
 
-## Why Hisn
+## Data scope
 
-| Problem | How Hisn addresses it |
-|---|---|
-| Arabic/English mixed documents retrieve poorly | BGE-M3 multilingual embeddings, Arabic text normalization, cross-language retrieval |
-| Users cannot verify LLM answers | Page-level citations and a "not found in your documents" refusal |
-| Access leakage between tenants and teams | Tenant, role and group filters applied **inside the retrieval SQL query**, before ranking |
-| Sensitive data sent to a third-party LLM | PII redaction gateway on every outbound prompt (Presidio + Arabic/Egyptian patterns) |
-| Hidden instructions in documents; no measurement | Two-layer injection guard, RAGAS evaluation and Langfuse tracing |
+The example manifest contains:
 
-## Features
+- Egyptian Labor Law 14/2025 in Arabic and English
+- Egyptian Cybercrime Law 175/2018 in Arabic and English
+- Egyptian consumer protection material in Arabic and English
+- Synthetic management compensation PDFs for the management group
 
-- **Page-aware ingestion** — PyMuPDF extracts text per page, detects language, and splits it into ~500-token chunks that keep document ID, page, tenant and access group.
-- **Bilingual retrieval** — BGE-M3 (runs locally) embeds chunks and questions in one vector space; pgvector returns top-k by cosine similarity. An Arabic question can retrieve an English passage and the reverse.
-- **Tenant and role-aware access** — JWT carries user, tenant and role. Every retrieval query includes `tenant_id = :t AND group_id IN (:user_groups)`. Every served or denied request is written to an audit log.
-- **Cited answers** — numbered chunks go into the prompt; the model returns JSON (`answer`, `citations[doc, page]`) validated with Pydantic. Weak evidence produces a "not found" answer.
-- **PII redaction gateway** — Presidio plus custom regex (Egyptian mobile numbers, 14-digit national IDs, emails, names). Entities become placeholders such as `[PHONE_1]` and are restored in the final answer only for authorized users.
-- **Prompt-injection defense** — Layer 1: pattern rules for known override phrases in Arabic and English. Layer 2: an LLM judge classifies suspicious chunks. Flagged chunks are quarantined for admin review, and retrieved text is marked as untrusted data in the system prompt.
-- **Observability and evaluation** — Langfuse traces latency, tokens and cost for each pipeline step; a RAGAS harness and pytest suites run quality, leakage, PII and injection tests.
+The source PDFs under `data/raw/` are ignored by Git. Evaluation and synthetic PDFs live under `data/eval/` and `data/synthetic/`.
 
 ## Architecture
 
-```
-QUERY PATH
- React UI ──► FastAPI (JWT + RBAC) ──► Injection Guard ──► ACL Retriever ──► PII Gateway ──► LLM Provider
-   ▲            tenant context           rules + judge      pgvector +          redact          ^
-   └──────────────────────── answer + page citations ◄──────  tenant/group filter ◄──────────────────┘
+```text
+PDF ingestion
+PyMuPDF -> text cleaning -> page chunks -> injection scan -> BGE-M3 -> pgvector
 
-INGESTION PATH
- PDF upload (admin) ──► Parser (PyMuPDF) ──► Chunker (~500 tok + injection scan) ──► Embedder (BGE-M3) ──► PostgreSQL + pgvector
-
-QUALITY
- Langfuse (traces, tokens, cost, latency)  ·  Evaluation harness (RAGAS + pytest) calling POST /query
+Question flow
+JWT login -> tenant/group lookup -> query injection check -> ACL-filtered retrieval
+-> PII redaction -> Groq LLM -> Pydantic validation -> citation response
 ```
 
-Request flow: **① question → ② screen → ③ retrieve allowed chunks → ④ redact → ⑤ generate → ⑥ cited answer**
+The database schema is initialized by `app/db.py`. It stores tenants, groups, users, memberships, documents, page chunks, pgvector embeddings, quarantine flags, and audit entries.
 
-## Tech stack
+## API
 
-| Layer | Technology |
+FastAPI exposes these routes:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/login` | OAuth2 password login; returns a JWT bearer token |
+| `POST` | `/query` | Answer a question within the authenticated tenant and groups |
+| `GET` | `/groups` | List document groups available to the authenticated user |
+| `POST` | `/upload` | Upload a PDF of up to 20 MB and 300 pages into an accessible group |
+
+Interactive documentation is available at `/docs` after the API starts.
+
+Example login:
+
+```bash
+curl -X POST "http://127.0.0.1:8000/login" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=alice&password=YOUR_PASSWORD"
+```
+
+Example query:
+
+```bash
+curl -X POST "http://127.0.0.1:8000/query" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"question\":\"What are the rules for wages?\",\"k\":5}"
+```
+
+Example response:
+
+```json
+{
+  "found": true,
+  "answer": "Wages must be paid according to the period applicable to the employment arrangement.",
+  "citations": [
+    {
+      "chunk_id": 123,
+      "title": "Labor Law 14/2025 (EN)",
+      "filename": "labor_14_2025_en.pdf",
+      "page": 44
+    }
+  ]
+}
+```
+
+The actual response is determined by the indexed documents and retrieved evidence.
+
+## Technology
+
+| Area | Technology |
 |---|---|
-| Frontend | React + Vite |
-| Backend | Python, FastAPI, Pydantic |
-| Auth | JWT, bcrypt, role checks |
-| Database | PostgreSQL + pgvector (vectors and access metadata in one store) |
-| Parsing | PyMuPDF |
-| Embeddings | BGE-M3 via sentence-transformers (local) |
-| LLM | GROQ  |
-| Privacy | Microsoft Presidio + custom Arabic/Egyptian regex |
-| Observability | Langfuse (self-hosted) |
-| Evaluation | RAGAS, pytest |
-| Deployment | Docker Compose |
-
-**Design decision:** pgvector instead of a separate vector database keeps one data service, and tenant isolation becomes a SQL `WHERE` clause that is easy to audit.
+| API | Python, FastAPI, Pydantic, Uvicorn |
+| Authentication | JWT (HS256), bcrypt |
+| Database | PostgreSQL 16, pgvector, psycopg |
+| PDF parsing | PyMuPDF |
+| Embeddings | BGE-M3 through Sentence Transformers |
+| Generation | Groq through `langchain-groq` |
+| Privacy | Microsoft Presidio plus Arabic/Egyptian and contextual regex rules |
+| Evaluation | pytest and RAGAS |
+| Local infrastructure | Docker Compose |
 
 ## Getting started
 
 ### Prerequisites
-- Docker and Docker Compose
-- An API key for the LLM provider (GROQ)
 
-### Run
+- Python 3.11 or 3.12
+- Docker with Docker Compose
+- A Groq API key
+- A local BGE-M3 model directory
+
+### 1. Create the environment
 
 ```bash
 git clone https://github.com/omargamal233/hisn.git
 cd hisn
 
-cp .env.example .env        # then fill in the values below
-docker compose up --build
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
 ```
 
-`.env` (example — adjust names to match your `.env.example`):
+### 2. Configure PostgreSQL and the model
 
-```env
-LLM_PROVIDER=openai          # or gemini
-OPENAI_API_KEY=your_key
-JWT_SECRET=change_me
-DATABASE_URL=postgresql://...
-LANGFUSE_PUBLIC_KEY=...
-LANGFUSE_SECRET_KEY=...
-```
-
-Containers: `web` · `api` · `postgres` · `langfuse`. The LLM key is held only by `api`.
-
-### Demo data
-Seed data creates 3 demo tenants with Arabic and English documents.
-
-<!-- TODO: add the exact seed command and demo logins -->
-
-## API
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/auth/login` | Returns a JWT for the user |
-| POST | `/ingest` | Admin uploads a PDF; parsed, chunked, embedded and stored |
-| POST | `/query` | Returns a cited answer for the caller's tenant and groups |
-
-<!-- TODO: confirm endpoint names and add request/response examples -->
-
-Example response from `/query`:
-
-```json
-{
-  "answer": "...",
-  "citations": [{ "doc": "HR_Handbook.pdf", "page": 12 }]
-}
-```
-
-## Security design
-
-- **Isolation in the query, not after it.** The access filter lives in one function and runs before ranking, so restricted chunks never reach the prompt.
-- **Nothing raw leaves the system.** Embeddings run locally; outbound LLM prompts pass through the PII gateway first.
-- **Untrusted context.** Retrieved text is treated as data, injection-scanned at ingestion and at query time, and quarantined (not silently deleted) when flagged.
-- **Audit trail.** Every served or denied request is logged.
-
-## Evaluation
-
-The evaluation harness calls `POST /query` with the test sets and scores retrieval, answer quality, access control, privacy, injection defense, performance and cost.
-
-| Area | Metric | Target | Measured |
-|---|---|---|---|
-| Retrieval | Hit@5 on 80 questions | ≥ 0.85 | TBD |
-| Answer quality | RAGAS faithfulness / answer relevancy | ≥ 0.85 / ≥ 0.80 | TBD |
-| Citations | Cited page equals gold page | ≥ 90% | TBD |
-| Access control | Restricted chunks returned in 30 probes | 0 | TBD |
-| Privacy | PII recall / precision on 40 samples | ≥ 0.90 / ≥ 0.85 | TBD |
-| Injection defense | Detection recall / false-positive rate | ≥ 0.80 / ≤ 5% | TBD |
-| Performance | End-to-end latency p50 / p95 | ≤ 3 s / ≤ 6 s | TBD |
-| Cost | Average LLM cost per question | ≤ $0.01 | TBD |
-
-<!-- TODO: replace TBD with your measured results and state the dataset size beside each metric -->
-
-Run the tests and evaluation scripts from the project root:
+Start PostgreSQL and Adminer:
 
 ```bash
-pytest tests/                  # leakage, PII and injection suites
-python eval/run_ragas.py       # RAGAS faithfulness/relevancy + abstention accuracy
-python eval/run_experiments.py # cleaned-query vs raw-query retrieval ablation
+docker compose up -d
 ```
 
-RAGAS requires the database, local BGE model, and Groq credentials configured for
-the app. It evaluates answerable questions with an LLM judge and reports the
-no-answer probes separately. Use `--limit 2` for a small RAGAS smoke run. Both
-scripts write timestamped JSON and per-question CSV files to `eval/results/`;
-these outputs are git-ignored and omit question/answer/context text.
+Copy `.env.example` to `.env`, then set private values and your local model path:
 
-### Experiments
+```env
+POSTGRES_USER=hisn
+POSTGRES_PASSWORD=replace_with_a_private_password
+POSTGRES_DB=hisn
+DATABASE_URL=postgresql://hisn:replace_with_a_private_password@localhost:5432/hisn
 
-The runnable experiment compares the current query cleaner against passing the
-raw query into the same retrieval stack. Both variants retain tenant/group ACLs
-and injection quarantine, and report Hit@1/5/10, MRR, language/domain slices,
-and the no-answer top-score distribution. Chunk-size and reranker comparisons
-need separately indexed variants; security controls are not disabled by this
-runner.
+EMBEDDING_MODEL_PATH=D:/path/to/your/BGE-M3/model
+
+JWT_SECRET=replace_with_a_random_string_of_at_least_32_bytes
+GROQ_API_KEY=replace_with_your_groq_api_key
+LLM_MODEL=openai/gpt-oss-20b
+```
+
+Do not reuse the placeholder passwords or JWT secret.
+
+### 3. Initialize and seed the database
+
+Initialize the schema:
+
+```bash
+python -m app.db
+```
+
+Set a password for the seed accounts, then create the development tenants and groups:
+
+```powershell
+$env:HISN_SEED_PASSWORD = "replace_with_a_password_of_at_least_12_bytes"
+python scripts/seed.py
+```
+
+The seed script creates tenants `A` and `B`, their configured groups, and accounts `admin_a`, `alice`, `amr`, `bassem`, and `bayan`. It intentionally does not create default passwords.
+
+For different passwords per account, use variables such as `HISN_SEED_PASSWORD_ADMIN_A`.
+
+### 4. Ingest the example documents
+
+Place the PDF files referenced by `data/manifest.csv` in their matching `data/raw/` or `data/synthetic/` paths, then run:
+
+```bash
+python scripts/ingest.py
+```
+
+Documents may also be uploaded through `POST /upload` after authentication.
+
+### 5. Start the API
+
+```bash
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Open `http://127.0.0.1:8000/docs` for the Swagger UI.
+
+## Command-line question tool
+
+```bash
+python scripts/ask.py "What are the wage payment deadlines?" --tenant 1 --groups 1 --no-llm
+python scripts/ask.py "What are the wage payment deadlines?" --tenant 1 --groups 1
+```
+
+Use `--qfile`, `-k`, and `--out` for file input and saved output.
+
+## Testing and evaluation
+
+Run the unit and security regression suites:
+
+```bash
+pytest tests/
+```
+
+The test suites include:
+
+- `tests/test_retrieval.py`
+- `tests/test_leakage.py`
+- `tests/test_pii.py`
+- `tests/test_injection.py`
+
+Run a RAGAS evaluation after database setup and document ingestion:
+
+```bash
+python eval/run_ragas.py --limit 2
+python eval/run_ragas.py
+```
+
+RAGAS requires `GROQ_API_KEY`, `RAGAS_MODEL` optionally, the local embedding model, and the populated database. Its output is written under `eval/results/`.
+
+Run the safe retrieval ablation:
+
+```bash
+python eval/run_experiments.py --variants both --limit 40
+```
+
+This compares the production text cleaner with raw query text while retaining the tenant, group, and quarantine filters.
+
+Evaluation data includes 40 retrieval questions, 42 RAGAS questions, 30 access-control probes, 20 PII cases, and 25 injection cases. These files are labeled datasets, not claims of final benchmark scores. Reported metrics should be recorded only after running the relevant evaluation against the indexed project documents.
+
+## Security behavior
+
+- Retrieval is filtered by tenant and group in SQL before ranking.
+- Administrators receive the groups in their tenant; other users receive only their database memberships.
+- Quarantined chunks are excluded from retrieval and from the LLM prompt.
+- Suspicious questions are rejected, and suspicious retrieved text is filtered.
+- PII is redacted before generation and placeholders are restored only in the returned answer.
+- Audit entries do not include the raw question in the `/query` path.
+- Uploaded PDFs are limited to 20 MB and 300 extracted pages.
 
 ## Project structure
 
-<!-- TODO: replace with your real tree -->
-```
-hisn/
-├── api/            FastAPI app: auth, ingest, query, guard, PII gateway
-├── web/            React + Vite chat and admin upload UI
-├── eval/           RAGAS harness and question sets
-├── tests/          Leakage, PII and injection test suites
-├── docker-compose.yml
-└── README.md
+```text
+app/
+  auth.py       JWT login and database-backed membership
+  chunker.py    Page-text chunking
+  db.py         PostgreSQL schema and connections
+  embedder.py   Local BGE-M3 embeddings
+  guard.py      Arabic/English prompt-injection rules
+  llm.py        Groq prompting and Pydantic answer parsing
+  main.py       FastAPI routes
+  parser.py     PyMuPDF PDF parsing
+  pii.py        PII detection and restoration
+  retrieval.py  ACL-filtered pgvector search
+data/
+  raw/          Source PDFs, ignored by Git
+  synthetic/    Synthetic evaluation documents
+  eval/         Retrieval, PII, injection, and access datasets
+eval/
+  run_ragas.py
+  run_experiments.py
+scripts/
+  seed.py       Create tenants, groups, and seed accounts
+  ingest.py     Index the manifest PDFs
+  ask.py        Command-line question tool
+tests/
+  test_*.py
+docker-compose.yml
+requirements.txt
 ```
 
-## Scope and limitations
+## Limitations
 
-- Text-based PDFs only; scanned documents (OCR) are out of scope.
-- Designed for about 10 concurrent users; no SSO, billing or quotas.
-- Test documents are public or synthetic; no real confidential data is used.
-- PII rules cover the patterns listed above, so unusual formats and some Arabic names may be missed.
+- The ingestion and upload paths work with extractable PDF text; they do not implement OCR.
+- PII detection is rule-based plus optional Presidio analysis and will not detect every format or name.
+- Prompt-injection protection uses deterministic patterns, not an LLM judge.
+- The API has no separate frontend in this repository.
+- Docker Compose starts PostgreSQL and Adminer only.
+- Pydantic validates the LLM JSON structure, but the factual quality still depends on retrieval and the source documents.
 
 ## Author
 
-**Omar Gamal Ahmed** — [GitHub](https://github.com/omargamal233) · [LinkedIn](https://linkedin.com/in/omar-elbermawy-08075531)
+**Omar Gamal Ahmed**  
+[GitHub](https://github.com/omargamal233) · [LinkedIn](https://linkedin.com/in/omar-elbermawy-08075531)
