@@ -141,17 +141,28 @@ The evaluation harness calls `POST /query` with the test sets and scores retriev
 
 <!-- TODO: replace TBD with your measured results and state the dataset size beside each metric -->
 
-Run the tests:
+Run the tests and evaluation scripts from the project root:
 
 ```bash
 pytest tests/                  # leakage, PII and injection suites
-python eval/run_ragas.py       # RAGAS on the question set
+python eval/run_ragas.py       # RAGAS faithfulness/relevancy + abstention accuracy
+python eval/run_experiments.py # cleaned-query vs raw-query retrieval ablation
 ```
 
-<!-- TODO: confirm paths -->
+RAGAS requires the database, local BGE model, and Groq credentials configured for
+the app. It evaluates answerable questions with an LLM judge and reports the
+no-answer probes separately. Use `--limit 2` for a small RAGAS smoke run. Both
+scripts write timestamped JSON and per-question CSV files to `eval/results/`;
+these outputs are git-ignored and omit question/answer/context text.
 
 ### Experiments
-E1 chunk size (300 / 500 / 800) · E2 dense vs. dense + reranker · E3 no ACL filter vs. in-query ACL filter · E4 raw vs. PII-redacted prompt · E5 no guard vs. rules vs. rules + LLM judge.
+
+The runnable experiment compares the current query cleaner against passing the
+raw query into the same retrieval stack. Both variants retain tenant/group ACLs
+and injection quarantine, and report Hit@1/5/10, MRR, language/domain slices,
+and the no-answer top-score distribution. Chunk-size and reranker comparisons
+need separately indexed variants; security controls are not disabled by this
+runner.
 
 ## Project structure
 

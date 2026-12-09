@@ -14,7 +14,8 @@ python-multipart
 presidio-analyzer
 presidio-anonymizer
 langfuse
-ragas
+ragas==0.4.4
+openai
 pytest
 langchain-core
 langchain-text-splitters
