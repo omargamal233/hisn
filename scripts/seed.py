@@ -15,10 +15,11 @@ GROUPS = {
 # intentionally simple local usernames and are submitted as OAuth usernames.
 USERS = (
     ("admin_a", "A", "admin", ("HR", "Compliance")),
-    ("alice", "A", "member", ("HR",)),
-    ("amr", "A", "member", ("Compliance",)),
-    ("bassem", "B", "member", ("Consumer Affairs",)),
-    ("bayan", "B", "member", ("Health",)),
+    # Demo members may choose any document group in their own tenant.
+    ("alice", "A", "member", ("HR", "Compliance")),
+    ("amr", "A", "member", ("HR", "Compliance")),
+    ("bassem", "B", "member", ("Consumer Affairs", "Health")),
+    ("bayan", "B", "member", ("Consumer Affairs", "Health")),
 )
 
 

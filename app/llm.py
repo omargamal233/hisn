@@ -1,5 +1,6 @@
 """Build the prompt and call the LLM; return a validated answer with citations."""
 import json
+import os
 import re
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
@@ -12,7 +13,7 @@ load_dotenv()
 
 
 
-MODEL = "openai/gpt-oss-120b"
+MODEL = os.getenv("LLM_MODEL") or "openai/gpt-oss-20b"
 LLM = ChatGroq(model=MODEL, temperature=0, timeout=60, max_retries=2)
 SYSTEM_PROMPT = """You are Hisn, an assistant that answers questions about an organization's documents.
 
