@@ -1,8 +1,8 @@
 # Hisn (حصن)
 
-Hisn is a bilingual Arabic/English, access-aware retrieval-augmented generation (RAG) API. It indexes PDF documents, retrieves relevant text by tenant and document group, detects prompt-injection text, redacts PII before sending prompts to the LLM, and returns an answer with page-level citations.
+Hisn is a bilingual Arabic/English document assistant with a FastAPI backend and Next.js web client. It indexes PDF documents, retrieves relevant text by tenant and document group, detects prompt-injection text, redacts PII before sending prompts to the LLM, and returns answers with page-level citations.
 
-The repository is a FastAPI and PostgreSQL backend. It does not currently include a React frontend or a Langfuse deployment.
+The web client provides sign-in, document upload, and question-and-answer screens. It connects to FastAPI through a same-origin Next.js proxy. This repository does not include a Langfuse deployment.
 
 ## Implemented features
 
@@ -16,6 +16,7 @@ The repository is a FastAPI and PostgreSQL backend. It does not currently includ
 - **Prompt-injection screening:** deterministic Arabic/English rules filter suspicious questions and chunks before generation and ingestion.
 - **Audit records:** database records track uploads and queries. Raw questions are not stored in the query audit path.
 - **Evaluation tooling:** pytest suites cover access filtering, PII, injection guards, and retrieval; scripts provide RAGAS and cleaned-versus-raw retrieval experiments.
+- **Web client:** Next.js and React provide login, scoped document-group upload, and cited question-answering screens.
 
 ## Data scope
 
@@ -37,6 +38,9 @@ PyMuPDF -> text cleaning -> page chunks -> injection scan -> BGE-M3 -> pgvector
 Question flow
 JWT login -> tenant/group lookup -> query injection check -> ACL-filtered retrieval
 -> PII redaction -> Groq LLM -> Pydantic validation -> citation response
+
+Web client
+Browser -> Next.js UI and same-origin API proxy -> FastAPI
 ```
 
 The database schema is initialized by `app/db.py`. It stores tenants, groups, users, memberships, documents, page chunks, pgvector embeddings, quarantine flags, and audit entries.
@@ -94,6 +98,7 @@ The actual response is determined by the indexed documents and retrieved evidenc
 
 | Area | Technology |
 |---|---|
+| Web client | Next.js, React, TypeScript, Tailwind CSS |
 | API | Python, FastAPI, Pydantic, Uvicorn |
 | Authentication | JWT (HS256), bcrypt |
 | Database | PostgreSQL 16, pgvector, psycopg |
@@ -110,6 +115,7 @@ The actual response is determined by the indexed documents and retrieved evidenc
 
 - Python 3.11 or 3.12
 - Docker with Docker Compose
+- Node.js and pnpm (for the web client; see `web/package.json` for the pnpm version)
 - A Groq API key
 - A local BGE-M3 model directory
 
@@ -186,6 +192,19 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 Open `http://127.0.0.1:8000/docs` for the Swagger UI.
 
+### 6. Start the web client
+
+In a second terminal, from the repository root:
+
+```powershell
+cd web
+pnpm install
+Copy-Item .env.example .env.local
+pnpm dev
+```
+
+Open `http://localhost:3000`. The client uses the live API at `http://127.0.0.1:8000` by default. Update `web/.env.local` if the API runs at a different address. Sample UI mode is off by default; set `NEXT_PUBLIC_HISN_SAMPLE_MODE=true` only to preview the UI with mock data.
+
 ## Command-line question tool
 
 ```bash
@@ -253,6 +272,11 @@ app/
   parser.py     PyMuPDF PDF parsing
   pii.py        PII detection and restoration
   retrieval.py  ACL-filtered pgvector search
+web/
+  app/          Next.js routes and page layouts
+  components/   Hisn screens and shared UI
+  lib/          API client and utilities
+  package.json  Web dependencies and scripts
 data/
   raw/          Source PDFs, ignored by Git
   synthetic/    Synthetic evaluation documents
@@ -266,6 +290,7 @@ scripts/
   ask.py        Command-line question tool
 tests/
   test_*.py
+web/README.md
 docker-compose.yml
 requirements.txt
 ```
@@ -275,7 +300,7 @@ requirements.txt
 - The ingestion and upload paths work with extractable PDF text; they do not implement OCR.
 - PII detection is rule-based plus optional Presidio analysis and will not detect every format or name.
 - Prompt-injection protection uses deterministic patterns, not an LLM judge.
-- The API has no separate frontend in this repository.
+- The web client requires the FastAPI backend for sign-in, uploads, and live answers; sample mode is only a UI preview.
 - Docker Compose starts PostgreSQL and Adminer only.
 - Pydantic validates the LLM JSON structure, but the factual quality still depends on retrieval and the source documents.
 
